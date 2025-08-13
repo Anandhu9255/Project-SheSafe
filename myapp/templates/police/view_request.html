@@ -1,0 +1,85 @@
+{% extends 'police/header.html' %}
+{% load static %}
+{% block content %}
+
+
+<br><br>
+<br><br>
+<div class="alert-container">
+    {% for message in messages %}
+        {% if message.tags == 'success' %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>✅ Success:</strong> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% elif message.tags == 'error' %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>❌ Reject:</strong> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-8">
+            <div class="card shadow-lg border-primary">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0">Emergency Requests</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Description</th>
+                                <th>Location</th>
+                                <th>Assigned Officer</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                                <tr>
+                                    <td>{{ request.er_id }}</td>
+                                    <td>{{ request.description }}</td>
+                                    <td>{{ request.location }}</td>
+                                    <td>{{ request.assigned_officer.Name }}</td>
+                                    <td>{{ request.status }}</td>
+                                    <td>
+
+                                        {% if request.status != "Accepted" %}
+                                        <div class="d-flex justify-content-start">
+                                            <form method="POST" action="{% url 'emergency_requests' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="er_id" value="{{ request.er_id }}">
+                                                <button class="btn btn-success btn-sm mr-2" style="border-radius: 25px; transition: background-color 0.3s;">
+                                                    <input type="hidden" name="action" value="accept">
+                                                    <i class="bi bi-check-circle"></i> Accept
+                                                </button>
+                                            </form>
+                                            
+                                            <form method="POST" action="{% url 'emergency_requests' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="er_id" value="{{ request.er_id }}">
+                                                <button class="btn btn-danger btn-sm" style="border-radius: 25px; transition: background-color 0.3s;">
+                                                    <input type="hidden" name="action" value="reject">
+                                                    <i class="bi bi-x-circle"></i> Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
